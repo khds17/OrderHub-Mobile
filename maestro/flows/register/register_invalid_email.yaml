@@ -1,0 +1,9 @@
+appId: com.example.app
+---
+- runFlow: setup_register.yaml
+- tapOn:
+    id: "register-email-input"
+- inputRandomText:
+    length: 8
+- tapOn: "Create account"
+- assertVisible: "Enter a valid email"

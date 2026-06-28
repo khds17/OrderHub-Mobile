@@ -21,6 +21,9 @@ export default function Home() {
           <>
             <NavCard href="/orders" label="My orders" />
             <NavCard href="/profile" label="Profile" />
+            {user?.role === 'ADMIN' ? (
+              <NavCard href="/admin" label="Admin" />
+            ) : null}
           </>
         ) : (
           <>

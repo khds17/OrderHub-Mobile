@@ -1,0 +1,7 @@
+appId: com.orderhub.app
+---
+- runFlow: setup_login.yaml
+- tapOn: 
+    id: "login-submit-button"
+- assertVisible: "Email is required"
+- assertVisible: "Password is required"

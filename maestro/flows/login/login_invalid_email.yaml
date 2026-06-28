@@ -1,0 +1,7 @@
+appId: com.orderhub.app
+---
+- runFlow: setup_login.yaml
+- tapOn:
+    id: "login-email-input"
+- inputText: "teste.com"
+- assertVisible: "Enter a valid email"

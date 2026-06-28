@@ -1,0 +1,6 @@
+appId: com.orderhub.app
+---
+- launchApp:
+    clearState: true
+- tapOn: "Sign in"
+- assertVisible: Sign in

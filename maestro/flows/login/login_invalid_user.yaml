@@ -1,0 +1,12 @@
+appId: com.orderhub.app
+---
+- runFlow: setup_login.yaml
+- tapOn:
+    id: "login-email-input"
+- inputText: "teste123@ex.co"
+- tapOn:
+    id: "login-password-input"
+- inputText: "12345"
+- tapOn:
+    id: "login-submit-button"
+- assertVisible: "Invalid email or password"

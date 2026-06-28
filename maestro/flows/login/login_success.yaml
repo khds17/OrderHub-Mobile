@@ -1,0 +1,13 @@
+appId: com.orderhub.app
+---
+- runFlow: setup_login.yaml
+- tapOn: 
+    id: "login-email-input"
+- inputText: "alice@orderhub.dev"
+- tapOn:
+    id: "login-password-input"
+- inputText: "password123"
+- tapOn:
+    id: "login-submit-button"
+- assertVisible: "Hi, Alice"
+- runFlow: ../shared/teardown_logout.yaml

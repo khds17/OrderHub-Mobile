@@ -1,0 +1,6 @@
+appId: com.orderhub.app
+---
+- tapOn: "Profile"
+- assertVisible: "Sign out"
+- tapOn: "Sign out"
+- assertVisible: "Welcome"

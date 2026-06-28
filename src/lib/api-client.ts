@@ -4,6 +4,7 @@ import type {
   AuthTokens,
   ChangePasswordInput,
   CreateOrderInput,
+  CreateProductInput,
   LoginInput,
   Order,
   OrderWithItems,
@@ -14,6 +15,7 @@ import type {
   RefreshInput,
   RegisterInput,
   SavePaymentMethodInput,
+  UpdateProductInput,
   UpdateUserInput,
   User,
 } from '@/contracts';
@@ -207,11 +209,24 @@ export const api = {
         { auth: false },
       );
     },
+    listAdmin: (options: { q?: string; limit?: number; offset?: number } = {}) => {
+      const params: string[] = ['includeInactive=true'];
+      if (options.q) params.push(`q=${encodeURIComponent(options.q)}`);
+      if (options.limit !== undefined) params.push(`limit=${options.limit}`);
+      if (options.offset !== undefined) params.push(`offset=${options.offset}`);
+      return request<{ products: Product[]; pagination: Pagination }>(
+        `/products?${params.join('&')}`,
+      );
+    },
     byIdOrSlug: (idOrSlug: string) =>
       request<{ product: Product }>(
         `/products/${encodeURIComponent(idOrSlug)}`,
         { auth: false },
       ),
+    create: (input: CreateProductInput) =>
+      request<{ product: Product }>('/products', { method: 'POST', body: input }),
+    update: (id: string, input: UpdateProductInput & { active?: boolean }) =>
+      request<{ product: Product }>(`/products/${id}`, { method: 'PATCH', body: input }),
   },
   orders: {
     create: (input: CreateOrderInput) =>

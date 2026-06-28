@@ -1,0 +1,7 @@
+appId: com.example.app
+---
+- runFlow: setup_register.yaml
+- tapOn: "Create account"
+- assertVisible: "Name is required"
+- assertVisible: "Email is required"
+- assertVisible: "Password is required"

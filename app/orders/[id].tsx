@@ -24,6 +24,7 @@ export default function OrderDetailScreen() {
   const [holderName, setHolderName] = useState('');
   const [expiry, setExpiry] = useState('');
   const [cvv, setCvv] = useState('');
+  const [cardErrors, setCardErrors] = useState<{ cardNumber?: string; holderName?: string; expiry?: string; cvv?: string }>({});
 
   useEffect(() => {
     if (!id) return;
@@ -43,6 +44,14 @@ export default function OrderDetailScreen() {
 
   async function pay() {
     if (!order) return;
+    const errs: { cardNumber?: string; holderName?: string; expiry?: string; cvv?: string } = {};
+    if (!cardNumber) errs.cardNumber = 'Card number is required';
+    if (!holderName) errs.holderName = 'Cardholder name is required';
+    if (!expiry) errs.expiry = 'Expiry is required';
+    else if (!/^(0[1-9]|1[0-2])\/\d{2}$/.test(expiry)) errs.expiry = 'Use MM/YY format';
+    if (!cvv) errs.cvv = 'CVV is required';
+    if (Object.keys(errs).length > 0) { setCardErrors(errs); return; }
+    setCardErrors({});
     setBusy(true);
     try {
       const { order: updated } = await api.orders.pay(order.id, {
@@ -116,31 +125,35 @@ export default function OrderDetailScreen() {
         <View style={{ marginTop: 24 }}>
           <Text style={styles.label}>Card number</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, cardErrors.cardNumber ? styles.inputError : null]}
             value={cardNumber}
-            onChangeText={setCardNumber}
+            onChangeText={(v) => { setCardNumber(v); setCardErrors((e) => ({ ...e, cardNumber: undefined })); }}
             keyboardType="number-pad"
           />
+          {cardErrors.cardNumber ? <Text style={styles.error}>{cardErrors.cardNumber}</Text> : null}
           <Text style={styles.label}>Cardholder name</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, cardErrors.holderName ? styles.inputError : null]}
             value={holderName}
-            onChangeText={setHolderName}
+            onChangeText={(v) => { setHolderName(v); setCardErrors((e) => ({ ...e, holderName: undefined })); }}
           />
+          {cardErrors.holderName ? <Text style={styles.error}>{cardErrors.holderName}</Text> : null}
           <Text style={styles.label}>Expiry (MM/YY)</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, cardErrors.expiry ? styles.inputError : null]}
             value={expiry}
-            onChangeText={setExpiry}
+            onChangeText={(v) => { setExpiry(v); setCardErrors((e) => ({ ...e, expiry: undefined })); }}
           />
+          {cardErrors.expiry ? <Text style={styles.error}>{cardErrors.expiry}</Text> : null}
           <Text style={styles.label}>CVV</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, cardErrors.cvv ? styles.inputError : null]}
             value={cvv}
-            onChangeText={setCvv}
+            onChangeText={(v) => { setCvv(v); setCardErrors((e) => ({ ...e, cvv: undefined })); }}
             keyboardType="number-pad"
             secureTextEntry
           />
+          {cardErrors.cvv ? <Text style={styles.error}>{cardErrors.cvv}</Text> : null}
           <Pressable
             style={[styles.button, busy && { opacity: 0.6 }]}
             onPress={pay}
@@ -203,4 +216,6 @@ const styles = StyleSheet.create({
     borderColor: '#c33',
   },
   cancelText: { color: '#c33', fontWeight: '600' },
+  error: { color: '#c33', fontSize: 12, marginTop: 4 },
+  inputError: { borderColor: '#c33' },
 });

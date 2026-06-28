@@ -27,6 +27,7 @@ export default function CartScreen() {
               <Pressable
                 style={styles.qtyBtn}
                 onPress={() => setQuantity(item.productId, item.quantity - 1)}
+                testID={`cart-decrease-${item.productId}`}
               >
                 <Text>-</Text>
               </Pressable>
@@ -34,12 +35,14 @@ export default function CartScreen() {
               <Pressable
                 style={styles.qtyBtn}
                 onPress={() => setQuantity(item.productId, item.quantity + 1)}
+                testID={`cart-increase-${item.productId}`}
               >
                 <Text>+</Text>
               </Pressable>
               <Pressable
                 onPress={() => remove(item.productId)}
                 style={styles.removeBtn}
+                testID={`cart-remove-${item.productId}`}
               >
                 <Text style={{ color: '#c33' }}>✕</Text>
               </Pressable>

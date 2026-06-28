@@ -1,0 +1,17 @@
+appId: com.example.app
+---
+- runFlow: setup_register.yaml
+- runScript: ../../utils/generate_user.js
+- tapOn:
+    id: "register-name-input"
+- inputText: ${output.name}
+- tapOn:
+    id: "register-email-input"
+- inputText: ${output.email}
+- tapOn:
+    id: "register-password-input"
+- inputText: "password123"
+- tapOn: "Create account"
+- assertVisible: "Hi, ${output.name}"
+- runFlow: ../shared/teardown_logout.yaml
+

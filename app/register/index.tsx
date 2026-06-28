@@ -17,9 +17,17 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
 
   async function onSubmit() {
-    if (!email || !password || !name) return;
+    const errs: { name?: string; email?: string; password?: string } = {};
+    if (!name) errs.name = 'Name is required';
+    if (!email) errs.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = 'Enter a valid email';
+    if (!password) errs.password = 'Password is required';
+    else if (password.length < 8) errs.password = 'Password must be at least 8 characters';
+    if (Object.keys(errs).length > 0) { setErrors(errs); return; }
+    setErrors({});
     setBusy(true);
     try {
       await register(email, password, name);
@@ -35,22 +43,32 @@ export default function RegisterScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.label}>Name</Text>
-      <TextInput style={styles.input} value={name} onChangeText={setName} />
+      <TextInput
+        style={[styles.input, errors.name ? styles.inputError : null]}
+        value={name}
+        onChangeText={(v) => { setName(v); setErrors((e) => ({ ...e, name: undefined })); }}
+        testID="register-name-input"
+      />
+      {errors.name ? <Text style={styles.error}>{errors.name}</Text> : null}
       <Text style={styles.label}>Email</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, errors.email ? styles.inputError : null]}
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(v) => { setEmail(v); setErrors((e) => ({ ...e, email: undefined })); }}
         autoCapitalize="none"
         keyboardType="email-address"
+        testID="register-email-input"
       />
+      {errors.email ? <Text style={styles.error}>{errors.email}</Text> : null}
       <Text style={styles.label}>Password</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, errors.password ? styles.inputError : null]}
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(v) => { setPassword(v); setErrors((e) => ({ ...e, password: undefined })); }}
         secureTextEntry
+        testID="register-password-input"
       />
+      {errors.password ? <Text style={styles.error}>{errors.password}</Text> : null}
       <Pressable
         style={[styles.button, busy && { opacity: 0.6 }]}
         onPress={onSubmit}
@@ -82,4 +100,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  error: { color: '#c33', fontSize: 12, marginTop: 4 },
+  inputError: { borderColor: '#c33' },
 });
